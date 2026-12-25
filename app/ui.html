@@ -1,0 +1,17 @@
+<!doctype html><html lang="en" class="dark"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><title>IncidentOps — IR Platform</title><script src="https://cdn.tailwindcss.com"></script></head>
+<body class="bg-slate-950 text-slate-100 min-h-screen"><header class="border-b border-slate-800 bg-slate-900 px-6 py-4 flex justify-between items-center"><div><h1 class="font-bold text-lg text-rose-400">IncidentOps</h1><p class="text-xs text-slate-400">Enterprise Incident Response Management</p></div><a href="/api/reports/incidents.csv" class="bg-rose-500 text-white px-3 py-1.5 rounded text-xs font-semibold">Export CSV</a></header>
+<main class="max-w-5xl mx-auto p-6 space-y-6">
+<div class="rounded-xl border border-slate-800 bg-slate-900 p-4 grid grid-cols-1 md:grid-cols-5 gap-2 text-xs">
+  <input id="code" placeholder="INC-2026-003" class="bg-slate-950 border border-slate-700 rounded px-2 py-2"/>
+  <input id="title" placeholder="Incident title" class="md:col-span-2 bg-slate-950 border border-slate-700 rounded px-2 py-2"/>
+  <select id="sev" class="bg-slate-950 border border-slate-700 rounded px-2 py-2"><option>critical</option><option selected>high</option><option>medium</option><option>low</option></select>
+  <button onclick="addInc()" class="bg-rose-500 hover:bg-rose-400 rounded font-semibold text-white">Create Incident</button>
+</div>
+<div id="list" class="space-y-3 text-xs"></div>
+</main>
+<script>
+async function load(){const rows=await fetch('/api/incidents').then(r=>r.json());document.getElementById('list').innerHTML=rows.map(i=>`<div class="rounded-xl border border-slate-800 bg-slate-900 p-4 flex flex-wrap justify-between gap-2 items-center"><div><div class="font-mono text-rose-400">${i.incident_code} • ${i.severity.toUpperCase()}</div><div class="font-semibold text-sm">${i.title}</div><div class="text-slate-400">Assignee: ${i.assignee} • Playbook: ${i.playbook}</div></div><div class="flex gap-1">${['triage','contained','recovery','closed'].map(s=>`<button onclick="setSt(${i.id},'${s}')" class="px-2 py-1 rounded ${i.status===s?'bg-rose-500 text-white':'bg-slate-800 text-slate-300'} capitalize">${s}</button>`).join('')}</div></div>`).join('');}
+async function addInc(){await fetch('/api/incidents',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({incident_code:code.value,title:title.value,severity:sev.value})});code.value='';title.value='';load();}
+async function setSt(id,status){await fetch('/api/incidents/'+id,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({status})});load();}
+load();
+</script></body></html>
